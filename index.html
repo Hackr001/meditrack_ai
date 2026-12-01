@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>MediTrack AI – Smart Medicine Management Platform</title>
+  <meta name="description" content="Smart medicine management, inventory tracking, prescription OCR scanner, mobile reminders, and AI health chatbot.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="public/favicon.ico">
+</head>
+<body>
+
+  <!-- PWA Install Banner -->
+  <div class="pwa-banner" id="pwa-install-banner">
+    <div class="pwa-banner-content">
+      <span style="font-size:1.1rem;">📱</span>
+      <span><strong>Install MediTrack AI:</strong> Add to your phone's Home Screen for timely medicine alarms and reminders.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <button class="pwa-btn" onclick="requestNotificationPermission()">
+        Enable Reminders
+      </button>
+      <button class="pwa-close-btn" onclick="document.getElementById('pwa-install-banner').style.display='none'">✕</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo-area" onclick="switchTab('dashboard')">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          MediTrack <span class="ai-tag">AI</span>
+          <span class="pill-badge">Health</span>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="desktop-nav">
+        <button class="nav-link active" data-tab="dashboard">
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-tab="inventory">
+          <span>Inventory</span>
+          <span class="badge badge-amber" id="nav-low-badge" style="display:none;">0</span>
+        </button>
+        <button class="nav-link" data-tab="scanner">
+          <span>Scan Rx</span>
+        </button>
+        <button class="nav-link" data-tab="reminders">
+          <span>Reminders</span>
+        </button>
+        <button class="nav-link" data-tab="info">
+          <span>Drug Reference</span>
+        </button>
+        <button class="nav-link" onclick="openFloatingChat()" style="color:#0d9488;font-weight:600;">
+          <span class="pulse-dot"></span>
+          <span>AI Assistant</span>
+        </button>
+      </nav>
+
+      <!-- Right Header Actions -->
+      <div class="header-actions">
+        <button class="user-profile-btn" onclick="switchTab('profile')">
+          <div class="avatar-circle">S</div>
+          <span style="display:inline-block;">Sarah M.</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-drawer" id="mobile-drawer">
+      <button class="nav-link active" data-tab="dashboard">Dashboard</button>
+      <button class="nav-link" data-tab="inventory">Medicine Inventory</button>
+      <button class="nav-link" data-tab="scanner">Prescription Scanner</button>
+      <button class="nav-link" data-tab="reminders">Mobile Reminders</button>
+      <button class="nav-link" data-tab="info">Drug Information</button>
+      <button class="nav-link" onclick="openFloatingChat()">AI Assistant (Chatbot)</button>
+      <button class="nav-link" data-tab="profile">Profile & Settings</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section class="tab-view active" id="view-dashboard">
+      <!-- Hero Card -->
+      <div class="hero-card">
+        <div class="hero-date-badge">
+          📅 <span id="dash-current-date">Today</span>
+        </div>
+        <h1 class="hero-title">Welcome back, <span id="dash-user-name">Sarah</span> 👋</h1>
+        <p class="hero-subtitle">
+          MediTrack AI is tracking your medicines, remaining pill stock, and scheduled daily doses. You have active reminders scheduled for today.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-white" onclick="switchTab('scanner')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+            <span>Scan Prescription</span>
+          </button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.18);color:white;border-color:rgba(255,255,255,0.3);" onclick="openAddMedicineModal()">
+            <span>+ Add Medicine</span>
+          </button>
+          <button class="btn btn-outline" style="background:rgba(255,255,255,0.18);color:white;border-color:rgba(255,255,255,0.3);" onclick="openFloatingChat()">
+            <span>💬 Ask AI Chatbot</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Total Medicines</span>
+            <div class="stat-icon icon-teal">💊</div>
+          </div>
+          <div class="stat-value" id="stat-total-meds">0</div>
+          <div class="stat-subtext">Active in inventory</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Low Stock</span>
+            <div class="stat-icon icon-amber">⚠️</div>
+          </div>
+          <div class="stat-value" id="stat-low-stock">0</div>
+          <div class="stat-subtext">Needs refill soon</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Expiring Soon</span>
+            <div class="stat-icon icon-rose">⏰</div>
+          </div>
+          <div class="stat-value" id="stat-expiring">0</div>
+          <div class="stat-subtext">Within 30 days</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Today's Doses</span>
+            <div class="stat-icon icon-blue">✓</div>
+          </div>
+          <div class="stat-value">
+            <span id="stat-taken-count">0</span> / <span id="stat-reminders-total">0</span>
+          </div>
+          <div class="stat-subtext">Recorded compliance</div>
+        </div>
+      </div>
+
+      <!-- Low Stock Attention Banner (Dynamic) -->
+      <div id="dash-alert-container"></div>
+
+      <!-- 2-Column Content Grid -->
+      <div class="dashboard-grid">
+        <div>
+          <!-- Today's Schedule Card -->
+          <div class="content-card">
+            <div class="card-header">
+              <div class="card-title">
+                ⏰ Today's Medicine Schedule
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('reminders')">Manage</button>
+            </div>
+            <div id="dash-schedule-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Quick Shortcuts -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:0.75rem;">
+            <div class="content-card" style="text-align:center;cursor:pointer;padding:1rem;margin-bottom:0;" onclick="switchTab('scanner')">
+              <span style="font-size:1.75rem;">📷</span>
+              <div style="font-size:0.8rem;font-weight:700;margin-top:0.35rem;">Scan Rx</div>
+              <div style="font-size:0.65rem;color:#64748b;">OCR & AI</div>
+            </div>
+            <div class="content-card" style="text-align:center;cursor:pointer;padding:1rem;margin-bottom:0;" onclick="openAddMedicineModal()">
+              <span style="font-size:1.75rem;">➕</span>
+              <div style="font-size:0.8rem;font-weight:700;margin-top:0.35rem;">Add Med</div>
+              <div style="font-size:0.65rem;color:#64748b;">Manual entry</div>
+            </div>
+            <div class="content-card" style="text-align:center;cursor:pointer;padding:1rem;margin-bottom:0;" onclick="openFloatingChat()">
+              <span style="font-size:1.75rem;">🤖</span>
+              <div style="font-size:0.8rem;font-weight:700;margin-top:0.35rem;">AI Assistant</div>
+              <div style="font-size:0.65rem;color:#64748b;">Botpress Widget</div>
+            </div>
+            <div class="content-card" style="text-align:center;cursor:pointer;padding:1rem;margin-bottom:0;" onclick="switchTab('info')">
+              <span style="font-size:1.75rem;">📖</span>
+              <div style="font-size:0.8rem;font-weight:700;margin-top:0.35rem;">Drug Info</div>
+              <div style="font-size:0.65rem;color:#64748b;">Reference</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- AI Assistant Teaser Card -->
+          <div style="background:linear-gradient(135deg, #0f172a, #1e293b);color:white;border-radius:1rem;padding:1.25rem;margin-bottom:1.5rem;box-shadow:var(--card-shadow);">
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+              <span style="font-size:1.25rem;">✨</span>
+              <h3 style="font-size:0.95rem;font-weight:800;">Floating AI Chatbot</h3>
+            </div>
+            <p style="font-size:0.775rem;color:#cbd5e1;line-height:1.5;">
+              Click the floating bubble in the bottom right corner anytime to chat with your medicine assistant. Answers questions about "hi", stock levels, timings, and precautions!
+            </p>
+            <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.7rem;color:#34d399;font-weight:600;">● Online · Bottom-Right Icon</span>
+              <button class="btn btn-primary btn-sm" onclick="openFloatingChat()">Open Chat</button>
+            </div>
+          </div>
+
+          <!-- Stock Level Preview -->
+          <div class="content-card">
+            <div class="card-header">
+              <div class="card-title">💊 Inventory Levels</div>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('inventory')">View All</button>
+            </div>
+            <div id="dash-stock-overview">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INVENTORY -->
+    <section class="tab-view" id="view-inventory">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <h2 style="font-size:1.5rem;font-weight:800;color:#0f172a;">Medicine Inventory</h2>
+          <p style="font-size:0.8rem;color:#64748b;margin-top:0.25rem;">Track remaining stock, dosages, expiry dates, and low-stock alert thresholds.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddMedicineModal()">
+          <span>+ Add Medicine</span>
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="content-card" style="padding:0.85rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+        <input type="text" class="form-control" id="inventory-search" placeholder="Search by medicine name, generic, or category..." style="flex:1;min-width:240px;">
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm inv-filter-btn active" data-filter="all">All</button>
+          <button class="btn btn-outline btn-sm inv-filter-btn" data-filter="low_stock">⚠️ Low Stock</button>
+          <button class="btn btn-outline btn-sm inv-filter-btn" data-filter="expiring">⏰ Expiring &lt;30d</button>
+          <button class="btn btn-outline btn-sm inv-filter-btn" data-filter="tablet">Tablets</button>
+          <button class="btn btn-outline btn-sm inv-filter-btn" data-filter="capsule">Capsules</button>
+        </div>
+      </div>
+
+      <!-- Medicine Cards Grid -->
+      <div class="inventory-grid" id="inventory-list-container">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- TAB 3: PRESCRIPTION SCANNER -->
+    <section class="tab-view" id="view-scanner">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.5rem;font-weight:800;color:#0f172a;">Prescription Scanner (OCR + AI)</h2>
+        <p style="font-size:0.8rem;color:#64748b;margin-top:0.25rem;">Upload prescription images or select clinical presets. Extracted details are presented in an editable review form before saving.</p>
+      </div>
+
+      <!-- Safety Protocol Box -->
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:1rem;padding:1rem;margin-bottom:1.5rem;display:flex;gap:0.75rem;align-items:flex-start;">
+        <span style="font-size:1.25rem;">🛡️</span>
+        <div style="font-size:0.775rem;color:#92400e;line-height:1.5;">
+          <strong>Clinical Safety Protocol:</strong> Prescriptions are <strong>never automatically finalized</strong> without user confirmation. MediTrack AI strictly flags unclear handwriting or ambiguous medicine names with review warnings and never makes unsubstantiated guesses.
+        </div>
+      </div>
+
+      <!-- Dropzone -->
+      <div class="content-card" style="padding:2rem;">
+        <div class="dropzone" id="prescription-dropzone">
+          <input type="file" id="prescription-file-input" style="display:none;" accept="image/*,application/pdf">
+          <div class="dropzone-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3 style="font-size:1rem;font-weight:700;color:#0f172a;">Click to browse prescription file</h3>
+          <p style="font-size:0.75rem;color:#64748b;margin-top:0.35rem;">Supports JPG, PNG, WEBP, or PDF up to 10MB</p>
+        </div>
+        <div id="scan-status" style="font-size:0.8rem;color:#0d9488;font-weight:600;text-align:center;margin-top:0.75rem;"></div>
+      </div>
+
+      <!-- Instant Clinical Preset Samples -->
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">🧪 Instant Clinical Presets (One-Click Demo Testing)</div>
+        </div>
+        <p style="font-size:0.75rem;color:#64748b;margin-bottom:1rem;">Don't have a prescription file on hand? Click any preset below to test real-time OCR parsing and review verification:</p>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:0.85rem;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:1rem;border-radius:0.75rem;">
+            <div style="font-size:0.65rem;font-weight:700;color:#0d9488;text-transform:uppercase;">Sample 1 · Endocrinology</div>
+            <h4 style="font-size:0.85rem;font-weight:700;margin:0.25rem 0;">Dr. Evelyn Reed, MD</h4>
+            <p style="font-size:0.7rem;color:#64748b;">Metformin 500mg BID + Atorvastatin 20mg QHS</p>
+            <button class="btn btn-outline btn-sm" style="margin-top:0.75rem;width:100%;" onclick="loadSamplePrescription('sample1')">
+              Extract Sample 1
+            </button>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:1rem;border-radius:0.75rem;">
+            <div style="font-size:0.65rem;font-weight:700;color:#0d9488;text-transform:uppercase;">Sample 2 · ENT Specialty</div>
+            <h4 style="font-size:0.85rem;font-weight:700;margin:0.25rem 0;">Dr. Marcus Vance, MD</h4>
+            <p style="font-size:0.7rem;color:#64748b;">Amoxicillin 500mg TID + Pantoprazole 40mg</p>
+            <button class="btn btn-outline btn-sm" style="margin-top:0.75rem;width:100%;" onclick="loadSamplePrescription('sample2')">
+              Extract Sample 2
+            </button>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:1rem;border-radius:0.75rem;">
+            <div style="font-size:0.65rem;font-weight:700;color:#0d9488;text-transform:uppercase;">Sample 3 · Allergy & Smudged Rx</div>
+            <h4 style="font-size:0.85rem;font-weight:700;margin:0.25rem 0;">Dr. Anita Desai, MD</h4>
+            <p style="font-size:0.7rem;color:#64748b;">Cetirizine 10mg + Uncertain Inhaler (Low confidence demo)</p>
+            <button class="btn btn-outline btn-sm" style="margin-top:0.75rem;width:100%;" onclick="loadSamplePrescription('sample3')">
+              Extract Sample 3
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REMINDERS & NOTIFICATIONS -->
+    <section class="tab-view" id="view-reminders">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.5rem;font-weight:800;color:#0f172a;">Mobile Medicine Reminders</h2>
+        <p style="font-size:0.8rem;color:#64748b;margin-top:0.25rem;">Receive timely notifications with audio chime and vibration directly on your phone or desktop.</p>
+      </div>
+
+      <!-- Notification Setup Banner -->
+      <div class="content-card" style="padding:1.25rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+          <div style="display:flex;gap:0.75rem;align-items:center;">
+            <div style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#ccfbf1;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:1.25rem;">
+              🔔
+            </div>
+            <div>
+              <h4 style="font-size:0.9rem;font-weight:700;color:#0f172a;">Web Push & Audio Reminders</h4>
+              <p style="font-size:0.75rem;color:#64748b;">Enabled via browser notification permissions & synthesized medical chime.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="requestNotificationPermission()">
+              Enable Notifications
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="sendTestReminderNotification()">
+              Send Test Notification
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders List -->
+      <div class="content-card">
+        <div class="card-header">
+          <div class="card-title">⏰ Active Daily Reminders</div>
+        </div>
+        <div id="reminders-list-container">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DRUG REFERENCE LIBRARY -->
+    <section class="tab-view" id="view-info">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.5rem;font-weight:800;color:#0f172a;">Medicine Information Reference</h2>
+        <p style="font-size:0.8rem;color:#64748b;margin-top:0.25rem;">Verified clinical profiles across major drug classes, indications, contraindications, and storage guidelines.</p>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="content-card" style="padding:0.85rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <input type="text" class="form-control" id="drug-search" placeholder="Search verified drug reference (e.g. Metformin, Atorvastatin, Amoxicillin)..." style="flex:1;min-width:240px;">
+        <select class="form-control" id="drug-category-filter" style="width:auto;min-width:180px;">
+          <option value="">All Categories</option>
+          <option value="Antidiabetic">Antidiabetic</option>
+          <option value="Cardiovascular">Cardiovascular</option>
+          <option value="Antibiotic">Antibiotic</option>
+          <option value="Antihypertensive">Antihypertensive</option>
+          <option value="Gastrointestinal">Gastrointestinal</option>
+          <option value="Antihistamine">Antihistamine</option>
+        </select>
+      </div>
+
+      <!-- Drug Cards Container -->
+      <div id="drug-list-container">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- TAB 6: PROFILE & SETTINGS -->
+    <section class="tab-view" id="view-profile">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.5rem;font-weight:800;color:#0f172a;">Profile & App Settings</h2>
+        <p style="font-size:0.8rem;color:#64748b;margin-top:0.25rem;">Manage your user account, Gemini API key, and personal preferences.</p>
+      </div>
+
+      <div class="content-card" style="max-width:600px;">
+        <form onsubmit="handleSaveProfile(event)">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="prof-name" value="Sarah Mitchell">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="prof-email" value="demo@meditrack.ai" disabled style="background:#f1f5f9;">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number (for reminders)</label>
+            <input type="tel" class="form-control" id="prof-phone" value="+1 (555) 349-8201">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Google Gemini API Key (Optional)</label>
+            <input type="password" class="form-control" id="prof-api-key" placeholder="AIzaSy... (Paste key from aistudio.google.com)">
+            <p style="font-size:0.7rem;color:#64748b;margin-top:0.25rem;">Stored securely in browser localStorage. Without an API key, MediTrack AI uses its built-in clinical intelligence fallback engine.</p>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:0.5rem;">Save Profile & Settings</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- 🤖 BOTPRESS-STYLE FLOATING CHATBOT WIDGET                           -->
+  <!-- ==================================================================== -->
+
+  <!-- Teaser Pill Prompt (Appears beside launcher) -->
+  <div class="floating-bot-teaser" id="floating-bot-teaser" onclick="openFloatingChat()">
+    <span>👋 Need help? Ask MediTrack AI</span>
+  </div>
+
+  <!-- Circular Floating Launcher Button -->
+  <div class="floating-bot-launcher" id="floating-bot-launcher" onclick="toggleFloatingChat()" title="Chat with MediTrack AI Assistant">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <div class="launcher-badge"></div>
+  </div>
+
+  <!-- Floating Chat Window Popup -->
+  <div class="floating-chat-window" id="floating-chat-window">
+    <!-- Header -->
+    <div class="floating-chat-header">
+      <div class="bot-header-info">
+        <div class="bot-avatar-frame">
+          🤖
+          <div class="bot-online-dot"></div>
+        </div>
+        <div class="bot-title-text">
+          <h4>MediTrack AI Assistant</h4>
+          <span>● Online · Context-Aware</span>
+        </div>
+      </div>
+      <div class="floating-chat-header-actions">
+        <button class="chat-header-btn" onclick="clearChatHistory()" title="Clear Chat History">🗑️</button>
+        <button class="chat-header-btn" onclick="closeFloatingChat()" title="Minimize Chat">✕</button>
+      </div>
+    </div>
+
+    <!-- Quick Suggestion Chips Bar -->
+    <div class="chat-suggestions-bar">
+      <button class="suggestion-chip" onclick="sendQuickPrompt('Hi')">👋 Hi</button>
+      <button class="suggestion-chip" onclick="sendQuickPrompt('What medicines do I have?')">💊 My Medicines</button>
+      <button class="suggestion-chip" onclick="sendQuickPrompt('Check low stock')">⚠️ Low Stock</button>
+      <button class="suggestion-chip" onclick="sendQuickPrompt('When should I take my pills?')">⏰ Today's Schedule</button>
+      <button class="suggestion-chip" onclick="sendQuickPrompt('Tell me about Metformin')">ℹ️ Metformin Info</button>
+      <button class="suggestion-chip" onclick="sendQuickPrompt('Can I drink alcohol with medicines?')">🍷 Alcohol Rule</button>
+      <button class="suggestion-chip" onclick="sendQuickPrompt('How do I install on phone?')">📱 Install PWA</button>
+    </div>
+
+    <!-- Messages List -->
+    <div class="floating-chat-messages" id="floating-chat-messages">
+      <!-- Populated dynamically via app.js -->
+    </div>
+
+    <!-- Input Bar -->
+    <div class="floating-chat-input-bar">
+      <input type="text" class="floating-chat-input" id="floating-chat-input" placeholder="Type a message (e.g. 'Hi', 'my schedule', 'low stock')...">
+      <button class="floating-chat-send-btn" onclick="handleSendFloatingChatMessage()" title="Send Message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Medical Disclaimer Subtext -->
+    <div class="chat-disclaimer-subtext">
+      Clinical info only · Does not replace your doctor · In emergencies call 911
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT MEDICINE -->
+  <div class="modal-overlay" id="modal-medicine">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-med-title">Add New Medicine</h3>
+        <button class="close-btn" onclick="closeMedicineModal()">✕</button>
+      </div>
+      <form id="med-form" onsubmit="handleSaveMedicine(event)">
+        <div class="form-group">
+          <label class="form-label">Medicine Name *</label>
+          <input type="text" class="form-control" id="med-name" placeholder="e.g. Metformin, Atorvastatin" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Generic Name</label>
+            <input type="text" class="form-control" id="med-generic" placeholder="e.g. Metformin Hydrochloride">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Strength / Dosage *</label>
+            <input type="text" class="form-control" id="med-dosage" placeholder="e.g. 500 mg, 1 tablet" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Dosage Form</label>
+            <select class="form-control" id="med-form-type">
+              <option value="tablet">Tablet</option>
+              <option value="capsule">Capsule</option>
+              <option value="syrup">Syrup</option>
+              <option value="drops">Drops</option>
+              <option value="inhaler">Inhaler</option>
+              <option value="injection">Injection</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quantity in Stock *</label>
+            <input type="number" class="form-control" id="med-quantity" value="30" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Low Stock Alert Threshold</label>
+            <input type="number" class="form-control" id="med-min-alert" value="7">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry Date *</label>
+            <input type="date" class="form-control" id="med-expiry" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input type="text" class="form-control" id="med-category" placeholder="e.g. Antidiabetic, Cardiovascular, Antibiotic">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Daily Reminder Schedule Times (comma separated)</label>
+          <input type="text" class="form-control" id="med-schedule" placeholder="e.g. 08:00, 20:00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Special Instructions</label>
+          <input type="text" class="form-control" id="med-instructions" placeholder="e.g. Take with food. Do not chew.">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1rem;">
+          <button type="button" class="btn btn-outline" onclick="closeMedicineModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Inventory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REVIEW PRESCRIPTION OCR -->
+  <div class="modal-overlay" id="modal-review-rx">
+    <div class="modal-content" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Review & Confirm Prescription Extraction</h3>
+        <button class="close-btn" onclick="closeReviewModal()">✕</button>
+      </div>
+      <div id="review-rx-body">
+        <!-- Dynamically populated -->
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #f1f5f9;">
+        <button type="button" class="btn btn-outline" onclick="closeReviewModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="handleConfirmPrescription()">
+          ✓ Add Confirmed Medicines to Inventory
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <div><strong>MediTrack AI</strong> · Smart Medicine Management Platform</div>
+        <div>Standalone Bundle: <code>index.html</code> · <code>style.css</code> · <code>app.js</code></div>
+      </div>
+      <div class="disclaimer-box">
+        <strong>Clinical & Medical Safety Notice:</strong> MediTrack AI is an informational and adherence tracking tool. It does not provide medical diagnosis, clinical treatment plans, or emergency intervention. Always consult a licensed healthcare professional for medication decisions. In medical emergencies, immediately contact emergency services (911).
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

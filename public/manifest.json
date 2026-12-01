@@ -1,0 +1,43 @@
+{
+  "name": "MediTrack AI – Smart Medicine Management Platform",
+  "short_name": "MediTrack AI",
+  "description": "Smart medicine management, inventory tracking, prescription OCR, mobile reminders, and AI healthcare chatbot.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d9488",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["medical", "health", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Scan Prescription",
+      "url": "/scanner",
+      "description": "Scan a new prescription using OCR and AI"
+    },
+    {
+      "name": "Reminders",
+      "url": "/reminders",
+      "description": "View and manage medicine reminders"
+    },
+    {
+      "name": "AI Assistant",
+      "url": "/chatbot",
+      "description": "Ask the MediTrack AI assistant"
+    }
+  ]
+}
